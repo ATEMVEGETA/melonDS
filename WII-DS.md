@@ -107,5 +107,5 @@ in melonDS's source headers and LICENSE. Preserve upstream and dependency
 notices when preparing a distributable package.
 
 The upstream 1.1 tag has an unrelated Qt 5 metatype registration build error
-in the cheat dialogs with this toolchain. This candidate uses Qt 6, preserving
-the upstream cheat sources rather than importing the custom Playnite fix.
+in the cheat dialogs with this toolchain. This candidate uses Qt 6 and preserves
+the upstream cheat sources.

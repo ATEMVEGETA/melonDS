@@ -31,7 +31,7 @@ as the candidate on which the tester confirmed Driver: San Francisco (PAL)
 connectivity. RELEASE-BUILD.json records exact source revisions and EXE hashes;
 SHA256SUMS.txt records archive hashes. Automated runtime checks apply to the
 publication build; a metadata-only rebuild is not a separate retail test.
-Rebuilds need not be bit-for-bit identical. No Playnite customization is included.
+Rebuilds need not be bit-for-bit identical.
 
 The generic beacon encoder uses the declared GameInfo length instead of
 padding short post-download advertisements. Automated generated-packet tests
