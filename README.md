@@ -9,7 +9,27 @@
 > and **Driver: San Francisco (PAL)** Download Play connectivity.
 > This work is not affiliated with or endorsed by the upstream melonDS project.
 
-## Wii–DS Link download
+## Current LAN Beta: beta.5
+
+**[Windows and native macOS downloads](https://github.com/ATEMVEGETA/melonDS/releases/tag/wii-ds-link-v0.2.0-beta.5)**
+
+This remains the **Wii-only melonDS 1.1 fork**, without the Connectivity nightly
+core/IR additions. Use the paired [Dolphin beta.5](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/tag/v0.2.0-beta.5).
+For all-in-one IR, Ranger/Event compatibility and Wii support, use the separate
+[Connectivity r3 build](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r3).
+
+In Config > Wifi settings, enable **Connect to Dolphin** and enter the Dolphin
+PC's IPv4 address. Leave it empty for same-PC mode. In Dolphin's Wii settings,
+list the DS PCs' addresses, separated by commas. No launcher is needed; see
+[WII-DS-LAN.md](WII-DS-LAN.md). Existing settings remain per DS instance.
+
+Two-PC Wii-DS LAN was confirmed by an external tester. Simultaneous DS clients
+on several PCs is not yet retail-game verified. The native 15-client and each
+game's player limits remain. Mac downloads require macOS 15+, are ad-hoc signed,
+not notarized, and must be extracted on the Mac. The earlier arm64 RC1 local
+test result does not certify every updated asset or Intel gameplay combination.
+
+## Previous Wii-DS Link beta.4 Download
 
 **[Download melonDS 1.1 Wii–DS Link for Windows x64](https://github.com/ATEMVEGETA/melonDS/releases/download/wii-ds-link-v0.2.0-beta.4/melonDS-1.1-WiiDS-Link-Windows-x64-v0.2.0-beta.4.zip)**
 

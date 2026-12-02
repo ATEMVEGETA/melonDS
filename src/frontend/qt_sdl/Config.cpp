@@ -118,6 +118,7 @@ DefaultList<bool> DefaultBools =
 
 DefaultList<std::string> DefaultStrings =
 {
+    {"Instance*.WiiDS.PeerIPv4", std::getenv("WII_DS_PEER_IPV4") ? std::getenv("WII_DS_PEER_IPV4") : ""},
     {"DLDI.ImagePath",                  "dldi.bin"},
     {"DSi.SD.ImagePath",                "dsisd.bin"},
     {"Instance*.Firmware.Username",     "melonDS"}

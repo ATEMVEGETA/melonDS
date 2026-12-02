@@ -26,6 +26,7 @@
 
 #include "Net.h"
 #include "Net_PCap.h"
+#include "WiiDSLanConfig.h"
 
 #include "WifiSettingsDialog.h"
 #include "ui_WifiSettingsDialog.h"
@@ -64,6 +65,8 @@ WifiSettingsDialog::WifiSettingsDialog(QWidget* parent) : QDialog(parent), ui(ne
     if (launchOverride.has_value())
         ui->chkWiiDS->setToolTip("A command-line Wii-DS option controls this launch. Restart without the override to change the saved option.");
     ui->chkWiiDSDiagnostics->setChecked(localCfg.GetBool("WiiDS.Diagnostics"));
+    ui->txtWiiDSPeer->setText(QString::fromStdString(localCfg.GetString("WiiDS.PeerIPv4")));
+    ui->txtWiiDSPeer->setEnabled(!emuInstance->getEmuThread()->emuIsActive());
 
     if (!pcap)
         pcap = melonDS::LibPCap::New();
@@ -128,6 +131,13 @@ void WifiSettingsDialog::done(int r)
     bool sharedNetworkChanged = false;
     if (r == QDialog::Accepted)
     {
+        const auto peer = ui->txtWiiDSPeer->text().trimmed().toStdString();
+        if (ui->txtWiiDSPeer->isEnabled() && !WiiDSLan::Parse(peer.c_str()).valid)
+        {
+            QMessageBox::warning(this, "Dolphin Wii connection", "Enter a valid Dolphin IPv4 address, or leave it empty for this computer.");
+            ui->txtWiiDSPeer->setFocus();
+            return;
+        }
         if (canEditSharedNetwork &&
             (ui->rbDirectMode->isChecked() != initialDirectMode ||
              ui->cbxDirectAdapter->currentIndex() != initialAdapterIndex))
@@ -148,6 +158,8 @@ void WifiSettingsDialog::done(int r)
         }
 
         auto& localCfg = emuInstance->getLocalConfig();
+        if (ui->txtWiiDSPeer->isEnabled())
+            localCfg.SetString("WiiDS.PeerIPv4", peer);
         if (ui->chkWiiDS->isEnabled())
         {
             localCfg.SetBool("WiiDS.Automatic", ui->chkWiiDS->isChecked());

@@ -181,11 +181,12 @@ struct QueuedFrame
 };
 struct Context
 {
-explicit Context(void* owner) : Owner(owner), ContextID(++NextContextID) {}
+explicit Context(void* owner, WiiDSLan::Config transport)
+    : Owner(owner), ContextID(++NextContextID), Transport(transport) {}
 ~Context() { CloseDiagnostic(); if (Listener != InvalidSocket) CloseSocket(Listener); }
 void* Owner;
 u64 ContextID;
-const WiiDSLan::Config Transport = WiiDSLan::FromEnvironment();
+const WiiDSLan::Config Transport;
 bool Diagnostics = false;
 bool DiagnosticFileFull = false;
 std::unique_ptr<DiagnosticSink> DiagnosticFile;
@@ -681,7 +682,7 @@ void RefreshDiagnostics()
 }
 }
 
-bool Configure(void* instance, bool enabled, bool diagnostics)
+bool Configure(void* instance, bool enabled, bool diagnostics, const char* peerIPv4)
 {
     std::lock_guard<std::mutex> lock(Mutex);
     if (!instance) return false;
@@ -692,8 +693,11 @@ bool Configure(void* instance, bool enabled, bool diagnostics)
         RefreshDiagnostics();
         return true;
     }
+    const auto transport = peerIPv4 ? WiiDSLan::Parse(peerIPv4) : WiiDSLan::FromEnvironment();
+    if (!transport.valid) return false;
     auto& entry = Contexts[instance];
-    if (!entry) entry = std::make_unique<Context>(instance);
+    if (entry && entry->Transport.peer != transport.peer) entry.reset();
+    if (!entry) entry = std::make_unique<Context>(instance, transport);
     auto& context = *entry;
     if (context.Automatic) context.ClearRadio(false);
     const bool newlyEnabled = diagnostics && !context.Diagnostics;
@@ -704,13 +708,16 @@ bool Configure(void* instance, bool enabled, bool diagnostics)
     RefreshDiagnostics();
     return true;
 }
-bool ConfigureAutomatic(void* instance, bool enabled, bool diagnostics)
+bool ConfigureAutomatic(void* instance, bool enabled, bool diagnostics, const char* peerIPv4)
 {
-    if (!enabled) return Configure(instance, false, diagnostics);
+    if (!enabled) return Configure(instance, false, diagnostics, peerIPv4);
     std::lock_guard<std::mutex> lock(Mutex);
     if (!instance) return false;
+    const auto transport = peerIPv4 ? WiiDSLan::Parse(peerIPv4) : WiiDSLan::FromEnvironment();
+    if (!transport.valid) return false;
     auto& entry = Contexts[instance];
-    if (!entry) entry = std::make_unique<Context>(instance);
+    if (entry && entry->Transport.peer != transport.peer) entry.reset();
+    if (!entry) entry = std::make_unique<Context>(instance, transport);
     auto& context = *entry;
     if (!context.Automatic)
     { context.ClearRadio(false); context.HostDisconnectPending = false; }
@@ -846,6 +853,37 @@ unsigned IdentitySlot(void* instance)
     if (!context) return 0;
     context->EnsureSocket();
     return context->Listener != InvalidSocket ? context->BoundPort - FirstPort : 0;
+}
+std::optional<std::array<u8, 6>> LANMAC(void* instance)
+{
+    std::lock_guard<std::mutex> lock(Mutex);
+    auto* context = Find(instance);
+    if (!context || context->Transport.IsLocal()) return std::nullopt;
+    context->EnsureSocket();
+    if (context->Listener == InvalidSocket) return std::nullopt;
+    const auto route = ::socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (route == InvalidSocket) return std::nullopt;
+    sockaddr_in destination{};
+    destination.sin_family = AF_INET;
+    destination.sin_port = htons(FirstPort);
+    const auto& ip = context->Transport.peer;
+    destination.sin_addr.s_addr = htonl((u32(ip[0]) << 24) | (u32(ip[1]) << 16) |
+                                      (u32(ip[2]) << 8) | ip[3]);
+    sockaddr_in local{};
+#ifdef _WIN32
+    int size = sizeof(local);
+#else
+    socklen_t size = sizeof(local);
+#endif
+    // UDP connect selects a route without sending a datagram.
+    const bool routed = ::connect(route, reinterpret_cast<const sockaddr*>(&destination),
+                                  sizeof(destination)) == 0 &&
+        getsockname(route, reinterpret_cast<sockaddr*>(&local), &size) == 0;
+    CloseSocket(route);
+    if (!routed || local.sin_addr.s_addr == 0) return std::nullopt;
+    const u32 address = ntohl(local.sin_addr.s_addr);
+    return std::array<u8, 6>{0x02, u8(address >> 24), u8(address >> 16),
+                             u8(address >> 8), u8(address), u8(context->BoundPort - FirstPort)};
 }
 std::array<u8,6> ParentBSSID(void* instance)
 {

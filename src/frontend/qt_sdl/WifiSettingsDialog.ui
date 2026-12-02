@@ -25,12 +25,23 @@
    </property>
    <item>
     <widget class="QGroupBox" name="groupWiiDS">
-     <property name="title"><string>Dolphin Wii connection (local radio)</string></property>
+     <property name="title"><string>Dolphin Wii connection</string></property>
      <layout class="QVBoxLayout" name="wiiDSLayout">
       <item><widget class="QCheckBox" name="chkWiiDS">
        <property name="text"><string>Connect to Dolphin</string></property>
        <property name="toolTip"><string>Automatically discover Dolphin for this DS instance. Multiple instances can connect to the same Wii, subject to the game's player limit. Normal DS-DS wireless remains available until the game chooses the Wii. Stop this instance's game before changing the option.</string></property>
       </widget></item>
+      <item><layout class="QHBoxLayout" name="wiiDSPeerLayout">
+       <item><widget class="QLabel" name="lblWiiDSPeer">
+        <property name="text"><string>Dolphin IPv4 address:</string></property>
+        <property name="buddy"><cstring>txtWiiDSPeer</cstring></property>
+       </widget></item>
+       <item><widget class="QLineEdit" name="txtWiiDSPeer">
+        <property name="maxLength"><number>15</number></property>
+        <property name="placeholderText"><string>Same computer</string></property>
+        <property name="toolTip"><string>For LAN, enter the IPv4 address of the PC running Dolphin. Leave empty for this computer. Stop this instance's game before changing the address. Configure this PC's address in Dolphin's Wii settings too.</string></property>
+       </widget></item>
+      </layout></item>
       <item><widget class="QCheckBox" name="chkWiiDSDiagnostics">
        <property name="text"><string>Write optional Wii-DS diagnostic log</string></property>
       </widget></item>

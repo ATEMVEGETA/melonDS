@@ -192,9 +192,10 @@ void EmuInstance::applyWiiDSSettings()
     const bool automatic = !wiiDSLaunchOverride.has_value() && localCfg.GetBool("WiiDS.Automatic");
     const bool enabled = wiiDSLaunchOverride.value_or(localCfg.GetBool("WiiDS.Enabled"));
     const bool wasEnabled = WiiDSBridge::IsEnabled(this);
+    const auto peer = localCfg.GetString("WiiDS.PeerIPv4");
     const bool configured = automatic
-        ? WiiDSBridge::ConfigureAutomatic(this, true, localCfg.GetBool("WiiDS.Diagnostics"))
-        : WiiDSBridge::Configure(this, enabled, localCfg.GetBool("WiiDS.Diagnostics"));
+        ? WiiDSBridge::ConfigureAutomatic(this, true, localCfg.GetBool("WiiDS.Diagnostics"), peer.c_str())
+        : WiiDSBridge::Configure(this, enabled, localCfg.GetBool("WiiDS.Diagnostics"), peer.c_str());
     if (!configured)
         Platform::Log(Platform::LogLevel::Warn, "Wii-DS: could not configure this instance's radio\n");
     else if (!automatic && enabled && !wasEnabled)
@@ -1793,6 +1794,14 @@ void EmuInstance::customizeFirmware(Firmware& firmware, bool overridesettings) n
     if (rep)
     {
         mac[0] &= 0xFC; // ensure the MAC isn't a broadcast MAC
+    }
+    if (const auto lanMAC = WiiDSBridge::LANMAC(this))
+    {
+        mac = *lanMAC;
+        rep = true;
+    }
+    if (rep)
+    {
         header.MacAddr = mac;
         header.UpdateChecksum();
     }

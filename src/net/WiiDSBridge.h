@@ -6,6 +6,7 @@
 #define WIIDS_BRIDGE_H
 
 #include <array>
+#include <optional>
 #include "../types.h"
 
 namespace melonDS
@@ -14,8 +15,8 @@ namespace melonDS
 // until the guest explicitly authenticates/associates with the Wii parent.
 namespace WiiDSBridge
 {
-bool Configure(void* instance, bool enabled, bool diagnostics);
-bool ConfigureAutomatic(void* instance, bool enabled, bool diagnostics);
+bool Configure(void* instance, bool enabled, bool diagnostics, const char* peerIPv4 = nullptr);
+bool ConfigureAutomatic(void* instance, bool enabled, bool diagnostics, const char* peerIPv4 = nullptr);
 void Release(void* instance);
 bool IsDiscoverable(void* instance);
 bool IsAutomatic(void* instance);
@@ -45,6 +46,8 @@ u64 Generation(void* instance);
 // A context retains its exclusively bound radio port for its lifetime. The
 // slot also distinguishes guest MACs across separately launched processes.
 unsigned IdentitySlot(void* instance);
+// LAN-only, route-derived radio identity. Does not modify saved firmware/config.
+std::optional<std::array<u8, 6>> LANMAC(void* instance);
 int Send(void* instance, const u8* data, int length);
 int Receive(void* instance, u8* data, u64* timestamp, bool host);
 void SetCommandAllowed(void* instance, bool allowed);
